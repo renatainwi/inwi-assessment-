@@ -1,0 +1,1425 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>INWI | Executive Assessment</title>
+<style>
+  :root{
+    --inwi-teal:#2f6770;
+    --inwi-teal-2:#8c9fa4;
+    --inwi-teal-dark:#183f46;
+    --inwi-burgundy:#8a1f57;
+    --bg:#efefef;
+    --card:#f7f7f7;
+    --text:#4f4f4f;
+    --muted:#7b7b7b;
+    --line:#d7d7d7;
+
+    --lvl1:#ff130d;
+    --lvl2:#f59a06;
+    --lvl3:#f2ed00;
+    --lvl4:#19ef12;
+    --lvl5:#1736ff;
+
+    --shadow:0 10px 30px rgba(0,0,0,.06);
+    --radius:22px;
+  }
+
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);font-family:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;color:var(--text)}
+  body{min-height:100vh}
+
+  .app{display:grid;grid-template-columns: 250px 1fr;min-height:100vh}
+
+  .sidebar{
+    background:linear-gradient(180deg,var(--inwi-teal-dark), #1a4a52 55%, #173c43);
+    color:#fff;
+    padding:28px 20px 20px;
+    position:sticky;
+    top:0;
+    height:100vh;
+    display:flex;
+    flex-direction:column;
+    gap:24px;
+  }
+
+  .brand{padding:8px 10px 18px;border-bottom:1px solid rgba(255,255,255,.16)}
+  .brand .logo{font-size:42px;line-height:1;letter-spacing:.08em;font-weight:300}
+  .brand .accent{color:#bf2e72}
+  .brand .sub{margin-top:4px;opacity:.88;font-size:16px;font-weight:300}
+
+  .menu{display:flex;flex-direction:column;gap:10px}
+  .menu button{
+    all:unset;
+    cursor:pointer;
+    padding:14px 16px;
+    border-radius:14px;
+    font-size:15px;
+    color:rgba(255,255,255,.9);
+    transition:.2s ease;
+  }
+  .menu button:hover{background:rgba(255,255,255,.08)}
+  .menu button.active{
+    background:rgba(255,255,255,.12);
+    box-shadow: inset 3px 0 0 rgba(255,255,255,.85);
+    color:#fff;
+  }
+
+  .sidebar-foot{
+    margin-top:auto;
+    font-size:12px;
+    line-height:1.6;
+    color:rgba(255,255,255,.72);
+    border-top:1px solid rgba(255,255,255,.16);
+    padding-top:18px;
+  }
+
+  .main{padding:0;min-width:0}
+  .page{display:none}
+  .page.active{display:block}
+
+  .top-hero{
+    background:linear-gradient(90deg,var(--inwi-teal), var(--inwi-teal-2));
+    color:#fff;
+    padding:34px 54px 30px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:18px;
+  }
+  .top-hero h1{
+    margin:0;
+    font-weight:300;
+    letter-spacing:.18em;
+    font-size:34px;
+    text-transform:uppercase;
+  }
+  .hero-actions{display:flex;gap:10px;flex-wrap:wrap}
+  .hero-actions .btn{
+    background:rgba(255,255,255,.18);
+    color:#fff;
+    border:1px solid rgba(255,255,255,.4);
+    box-shadow:none;
+  }
+  .hero-actions .btn:hover{background:rgba(255,255,255,.28)}
+
+  .page-inner{padding:34px 38px 40px}
+
+  .card{
+    background:var(--card);
+    border:1px solid #e6e6e6;
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+  }
+
+  .overview-wrap{max-width:1320px;margin:0 auto}
+  .overview-panel{
+    position:relative;
+    min-height:680px;
+    padding:40px 44px 34px;
+    background:#ececec;
+    border:1px solid #dadada;
+    border-radius:26px;
+    overflow:hidden;
+  }
+  .overview-grid{
+    position:relative;
+    display:grid;
+    grid-template-columns: 500px 1fr;
+    gap:26px;
+    align-items:start;
+    margin-top:10px;
+  }
+
+  .labels-box{
+    height:500px;
+    border:2px solid #f5f5f5;
+    background:rgba(255,255,255,.12);
+    display:grid;
+    grid-template-rows: repeat(5,1fr);
+    padding:0 28px;
+    align-items:center;
+  }
+  .labels-box .lbl{
+    text-align:center;
+    font-size:22px;
+    color:#747474;
+    font-weight:600;
+    line-height:1.25;
+  }
+
+  .chart-wrap{position:relative;height:500px;padding-top:54px;padding-right:20px}
+
+  .chart-grid{
+    position:absolute;
+    inset:54px 20px 28px 0;
+    display:grid;
+    grid-template-columns: repeat(5, 1fr);
+  }
+  .chart-grid .vline{border-left:1.5px solid #d2d2d2;position:relative}
+  .chart-grid .vline:last-child{border-right:1.5px solid #d2d2d2}
+
+  .rows{
+    position:absolute;
+    inset:54px 76px 28px 0;
+    display:grid;
+    grid-template-rows: repeat(5,1fr);
+    gap:0;
+  }
+
+  .overview-row{position:relative;display:flex;align-items:center}
+  .overview-axis{position:relative;width:100%;height:2px;background:var(--inwi-burgundy)}
+  .overview-axis::after{
+    content:"";
+    position:absolute;
+    right:-9px;
+    top:50%;
+    transform:translateY(-50%);
+    width:0;height:0;
+    border-top:5px solid transparent;
+    border-bottom:5px solid transparent;
+    border-left:10px solid var(--inwi-burgundy);
+  }
+  .overview-dot{
+    position:absolute;
+    top:50%;
+    width:30px;height:30px;border-radius:50%;
+    transform:translate(-50%,-50%);
+    border:2px solid rgba(0,0,0,.1);
+    box-shadow:0 4px 14px rgba(0,0,0,.12);
+    transition:.2s ease;
+  }
+  .overview-dot:hover{transform:translate(-50%,-50%) scale(1.06)}
+  .legend-clean{
+    display:flex;
+    gap:22px;
+    align-items:center;
+    justify-content:flex-end;
+    margin:0 0 18px;
+    font-size:13px;
+    letter-spacing:.02em;
+    color:#6f6f6f;
+    padding-right:12px;
+    flex-wrap:wrap;
+  }
+  .legend-clean .legend-item{display:flex;align-items:center;gap:8px;white-space:nowrap}
+
+  .overview-edit{
+    margin-top:26px;
+    display:grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap:14px;
+  }
+  .edit-box{
+    background:#f8f8f8;
+    border:1px solid #dfdfdf;
+    border-radius:18px;
+    padding:14px;
+  }
+  .edit-box h3{
+    margin:0 0 10px;
+    font-size:15px;
+    color:#5d5d5d;
+    font-weight:600;
+    line-height:1.3;
+    min-height:42px;
+  }
+  .edit-box select{
+    width:100%;
+    border:1px solid #d5d5d5;
+    border-radius:12px;
+    padding:10px 12px;
+    font:inherit;
+    background:white;
+  }
+  .scale-help{margin-top:8px;font-size:12px;color:#7f7f7f;line-height:1.45}
+
+  .matrix-wrap{max-width:1380px;margin:0 auto}
+  .toolbar{
+    display:flex;
+    justify-content:space-between;
+    gap:14px;
+    align-items:flex-start;
+    margin-bottom:20px;
+    flex-wrap:wrap;
+  }
+  .toolbar p{margin:6px 0 0;color:var(--muted);line-height:1.45}
+  .page-actions{display:flex;gap:10px;flex-wrap:wrap}
+  .btn{
+    border:none;
+    cursor:pointer;
+    background:var(--inwi-teal);
+    color:#fff;
+    padding:11px 15px;
+    border-radius:12px;
+    font:inherit;
+    box-shadow:var(--shadow);
+  }
+  .btn.secondary{background:white;color:var(--text);border:1px solid var(--line);box-shadow:none}
+
+  .matrix-card{padding:22px}
+  .matrix-help{
+    background:#f0f8f9;
+    border-left:4px solid var(--inwi-teal);
+    padding:10px 14px;
+    margin-bottom:14px;
+    font-size:13px;
+    color:#284147;
+    border-radius:6px;
+  }
+  .legend{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-bottom:14px;font-size:13px;color:#737373}
+  .legend-item{display:flex;align-items:center;gap:8px}
+  .dot-sm{width:14px;height:14px;border-radius:50%;display:inline-block;border:1px solid rgba(0,0,0,.08)}
+
+  .matrix-columns{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .matrix-column{
+    border:1px solid #dedede;
+    border-radius:18px;
+    overflow:hidden;
+    background:#fafafa;
+  }
+  .matrix-row{
+    display:grid;
+    grid-template-columns: 130px minmax(160px,1fr) 200px 80px;
+    align-items:center;
+    border-top:1px solid #e8e8e8;
+    min-height:54px;
+  }
+  .matrix-row:first-child{border-top:none}
+  .cat-cell{
+    align-self:stretch;
+    display:flex;
+    align-items:center;
+    padding:14px 14px;
+    background:#dde6e7;
+    font-weight:600;
+    line-height:1.3;
+    color:#284147;
+    border-right:1px solid #e8e8e8;
+    font-size:13px;
+  }
+  .label-cell{padding:10px 14px;font-size:14px;line-height:1.3}
+  .axis-cell{padding:0 12px;cursor:pointer;position:relative}
+  .axis-cell:hover .axis::before{height:3px}
+  .axis{
+    position:relative;
+    height:32px;
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    align-items:center;
+  }
+  .axis::before{
+    content:"";
+    position:absolute;
+    left:0;right:10px;top:50%;
+    height:2px;background:var(--inwi-burgundy);
+    transform:translateY(-50%);
+    pointer-events:none;
+  }
+  .axis::after{
+    content:"";
+    position:absolute;
+    right:0;top:50%;
+    transform:translateY(-50%);
+    width:0;height:0;
+    border-top:5px solid transparent;
+    border-bottom:5px solid transparent;
+    border-left:10px solid var(--inwi-burgundy);
+    pointer-events:none;
+  }
+  .tick{
+    justify-self:center;
+    width:24px;height:32px;
+    background:transparent;
+    cursor:pointer;
+    position:relative;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .tick::before{
+    content:"";
+    width:1px;height:20px;
+    background:#dfdfdf;
+  }
+  .tick:hover::before{background:var(--inwi-burgundy);width:3px}
+  .score-dot{
+    position:absolute;
+    top:50%;
+    width:20px;height:20px;border-radius:50%;
+    transform:translate(-50%,-50%);
+    border:2px solid rgba(0,0,0,.08);
+    box-shadow:0 2px 8px rgba(0,0,0,.08);
+    transition:.2s ease;
+    pointer-events:none;
+  }
+  .control-cell{padding:0 8px;display:flex;align-items:center;justify-content:center}
+  .score-select{
+    width:100%;
+    border:2px solid var(--inwi-burgundy);
+    border-radius:8px;
+    padding:6px 4px;
+    font:inherit;
+    font-size:14px;
+    font-weight:700;
+    color:var(--inwi-burgundy);
+    background:#fff;
+    text-align:center;
+    text-align-last:center;
+    cursor:pointer;
+    -webkit-appearance:menulist;
+    appearance:menulist;
+  }
+  .score-select:hover{background:#fff5f9}
+  .edit-box.readonly select{display:none}
+  .readout{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-top:4px;
+  }
+  .readout-dot{
+    width:18px;
+    height:18px;
+    border-radius:50%;
+    border:2px solid rgba(0,0,0,.08);
+    box-shadow:0 1px 4px rgba(0,0,0,.1);
+    flex-shrink:0;
+  }
+  .readout-level{
+    font-weight:600;
+    font-size:14px;
+    color:#284147;
+    line-height:1.2;
+  }
+  .readout-meta{
+    font-size:11.5px;
+    color:#6b6b6b;
+    margin-top:2px;
+  }
+
+  .text-wrap{max-width:1360px;margin:0 auto}
+  .text-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .text-card{padding:22px}
+  .text-card h2{margin:0 0 10px;font-size:24px;font-weight:600;color:#555}
+  .subtle{margin:0 0 16px;color:#7a7a7a;line-height:1.5}
+  .pill-row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+  .pill{
+    padding:8px 12px;
+    border-radius:999px;
+    background:#f0f0f0;
+    border:1px solid #dddddd;
+    font-size:13px;
+    color:#666;
+  }
+  .competency-list{display:grid;gap:12px}
+  .competency-item{
+    border:1px solid #e0e0e0;
+    border-radius:18px;
+    padding:16px;
+    background:#fbfbfb;
+  }
+  .competency-item header{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+  .competency-item h3{margin:0;font-size:17px;line-height:1.3;color:#4d4d4d}
+  .meta{margin-top:4px;font-size:13px;color:#7b7b7b;line-height:1.35}
+  .competency-item p{margin:10px 0 0;line-height:1.55;font-size:14px;color:#4e4e4e}
+  .badge{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:8px 10px;border-radius:999px;border:1px solid #ddd;background:#fff;font-size:12px;font-weight:600;color:#555;
+    white-space:nowrap;
+  }
+
+  @media (max-width: 1320px){
+    .overview-grid{grid-template-columns: 420px 1fr}
+    .labels-box .lbl{font-size:18px}
+    .overview-edit{grid-template-columns: repeat(3,1fr)}
+    .matrix-columns,.text-grid{grid-template-columns:1fr}
+  }
+  @media (max-width: 1100px){
+    .app{grid-template-columns:1fr}
+    .sidebar{position:relative;height:auto}
+    .main{padding-bottom:30px}
+    .top-hero{padding:30px 24px}
+    .page-inner{padding:24px}
+    .overview-grid{grid-template-columns:1fr}
+    .labels-box{height:auto;min-height:340px}
+    .chart-wrap{height:420px}
+  }
+  @media (max-width: 760px){
+    .top-hero h1{font-size:26px}
+    .overview-edit{grid-template-columns:1fr 1fr}
+    .matrix-row{grid-template-columns:1fr;padding-bottom:10px}
+    .cat-cell{border-right:none;border-bottom:1px solid #e8e8e8}
+    .label-cell,.axis-cell,.control-cell{padding:10px 14px}
+    .toolbar{flex-direction:column}
+  }
+  @media (max-width: 560px){
+    .overview-edit{grid-template-columns:1fr}
+    .labels-box .lbl{font-size:16px}
+  }
+
+  /* PDF / Print: rendering completo das tres paginas */
+  @media print{
+    @page{size:A4 portrait;margin:12mm}
+    body{background:#fff;color:#000}
+    .sidebar,
+    .toolbar,
+    .page-actions,
+    .hero-actions,
+    .btn{display:none !important}
+    .app{display:block}
+    .main{width:100%;padding:0}
+    .page{display:block !important;page-break-after:always}
+    .page:last-child{page-break-after:auto}
+    .top-hero{padding:14px 18px;background:#2f6770 !important;color:#fff !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .top-hero h1{font-size:20px;margin:0}
+    .page-inner{padding:12px 14px}
+    .card,.overview-panel,.matrix-card,.text-card{box-shadow:none !important;border:1px solid #ccc;break-inside:avoid;padding:12px !important}
+    .overview-panel{min-height:auto}
+    .overview-grid{grid-template-columns:230px 1fr !important}
+    .labels-box{height:auto;min-height:300px}
+    .chart-wrap{height:340px}
+    .overview-edit{display:none !important}
+    .matrix-columns{grid-template-columns:1fr !important;gap:0 !important}
+    .matrix-row{
+      grid-template-columns: 120px 1fr 160px !important;
+      min-height:36px !important;
+      page-break-inside:avoid;
+      break-inside:avoid;
+    }
+    .control-cell{display:none !important}
+    .matrix-help{display:none !important}
+    .cat-cell{font-size:10.5px;padding:6px 8px}
+    .label-cell{font-size:11px;padding:6px 8px;line-height:1.3}
+    .axis-cell{padding:0 8px}
+    .axis{height:20px}
+    .score-dot{width:14px;height:14px}
+    .text-grid{grid-template-columns:1fr 1fr;gap:10px}
+    .competency-item{break-inside:avoid;page-break-inside:avoid;padding:8px 10px}
+    .competency-item h3{font-size:12px;margin:0 0 4px 0}
+    .competency-item p{font-size:10.5px;margin:0;line-height:1.35}
+    .legend-clean,.legend{font-size:10px}
+    *,*::before,*::after{
+      -webkit-print-color-adjust:exact !important;
+      print-color-adjust:exact !important;
+      color-adjust:exact !important;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">IN<span class="accent">W</span>I</div>
+      <div class="sub">consulting</div>
+    </div>
+
+    <nav class="menu">
+      <button class="active" data-page="overview">Visão Geral</button>
+      <button data-page="matrix">Matriz Completa</button>
+      <button data-page="texts">Pontos Positivos e Áreas Críticas</button>
+    </nav>
+
+    <div class="sidebar-foot">
+      Executive Assessment INWI<br>
+      Framework v6.1, 8 macrodimensões e 35 microdimensões<br>
+      Referencial psicodinâmico e de sistemas abertos
+    </div>
+  </aside>
+
+  <main class="main">
+    <section id="overview" class="page active">
+      <div class="top-hero">
+        <h1>Competências</h1>
+        <div class="hero-actions">
+          <button class="btn" data-pdf>Exportar PDF</button>
+        </div>
+      </div>
+      <div class="page-inner">
+        <div class="overview-wrap">
+          <div class="overview-panel card">
+            <div class="legend-clean">
+              <div class="legend-item"><span class="dot-sm" style="background:var(--lvl1)"></span>Significante a desenvolver</div>
+              <div class="legend-item"><span class="dot-sm" style="background:var(--lvl2)"></span>A desenvolver</div>
+              <div class="legend-item"><span class="dot-sm" style="background:var(--lvl3)"></span>Suficiente</div>
+              <div class="legend-item"><span class="dot-sm" style="background:var(--lvl4)"></span>Completo</div>
+              <div class="legend-item"><span class="dot-sm" style="background:var(--lvl5)"></span>Excelente</div>
+            </div>
+
+            <div class="overview-grid">
+              <div class="labels-box" id="overviewLabels"></div>
+              <div class="chart-wrap">
+                <div class="chart-grid">
+                  <div class="vline"></div>
+                  <div class="vline"></div>
+                  <div class="vline"></div>
+                  <div class="vline"></div>
+                  <div class="vline"></div>
+                </div>
+                <div class="rows" id="overviewRows"></div>
+              </div>
+            </div>
+
+            <div class="overview-edit" id="overviewControls"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="matrix" class="page">
+      <div class="top-hero">
+        <h1>Detalhamento de Competências</h1>
+        <div class="hero-actions">
+          <button class="btn" data-pdf>Exportar PDF</button>
+        </div>
+      </div>
+      <div class="page-inner">
+        <div class="matrix-wrap">
+          <div class="toolbar">
+            <div>
+              <p>Edite as notas na matriz completa. A cor das marcações, a visão geral e os textos da página final são atualizados automaticamente.</p>
+            </div>
+            <div class="page-actions">
+              <button class="btn secondary" id="resetBtn">Restaurar padrão</button>
+              <button class="btn secondary" id="saveBtn">Salvar versão</button>
+              <button class="btn secondary" id="loadBtn">Carregar versão</button>
+              <button class="btn" id="exportBtn">Exportar JSON</button>
+              <button class="btn" id="pdfBtn">Exportar PDF</button>
+            </div>
+          </div>
+
+          <div class="card matrix-card">
+            <div class="matrix-help">Para alterar a nota, clique nas marcações 1 a 5 da régua, ou use o seletor à direita de cada linha.</div>
+            <div class="legend">
+              <div class="legend-item"><span class="dot-sm" style="background:var(--lvl1)"></span>Área significante a desenvolver</div>
+              <div class="legend-item"><span class="dot-sm" style="background:var(--lvl2)"></span>Área a desenvolver</div>
+              <div class="legend-item"><span class="dot-sm" style="background:var(--lvl3)"></span>Suficiente</div>
+              <div class="legend-item"><span class="dot-sm" style="background:var(--lvl4)"></span>Completo</div>
+              <div class="legend-item"><span class="dot-sm" style="background:var(--lvl5)"></span>Excelente</div>
+            </div>
+            <div class="matrix-columns">
+              <div class="matrix-column" id="matrixLeft"></div>
+              <div class="matrix-column" id="matrixRight"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="texts" class="page">
+      <div class="top-hero">
+        <h1>Síntese Qualitativa</h1>
+        <div class="hero-actions">
+          <button class="btn" data-pdf>Exportar PDF</button>
+        </div>
+      </div>
+      <div class="page-inner">
+        <div class="text-wrap">
+          <div class="text-grid">
+            <div class="card text-card">
+              <h2>Pontos Positivos</h2>
+              <p class="subtle">Entram automaticamente as competências avaliadas em Suficiente, Completo e Excelente.</p>
+              <div class="pill-row" id="positiveSummary"></div>
+              <div class="competency-list" id="positiveList"></div>
+            </div>
+            <div class="card text-card">
+              <h2>Áreas Críticas</h2>
+              <p class="subtle">Entram automaticamente as competências avaliadas em Área significante a desenvolver e Área a desenvolver.</p>
+              <div class="pill-row" id="criticalSummary"></div>
+              <div class="competency-list" id="criticalList"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+const levelMeta = {
+  1:{label:"Área significante a desenvolver", short:"Significante a desenvolver", color:"var(--lvl1)"},
+  2:{label:"Área a desenvolver", short:"A desenvolver", color:"var(--lvl2)"},
+  3:{label:"Suficiente", short:"Suficiente", color:"var(--lvl3)"},
+  4:{label:"Completo", short:"Completo", color:"var(--lvl4)"},
+  5:{label:"Excelente", short:"Excelente", color:"var(--lvl5)"}
+};
+
+const overviewGroups = [
+  {id: "A", name: "Conhecimento e Experiência"},
+  {id: "B", name: "Determinação da Estratégia"},
+  {id: "C", name: "Execução em Busca de Resultados"},
+  {id: "D", name: "Liderança de Equipes"},
+  {id: "EFGH", name: "Relacionamento, Aprendizagem e Motivação"}
+];
+
+const competencies = [
+  {
+    id: 1,
+    group: "A. Conhecimento e Experiência",
+    shortGroup: "A",
+    name: "Visão Empresarial",
+    score: 3,
+    texts: {
+      1: "A atuação ainda não demonstra o domínio técnico necessário para a própria função e a perspectiva sobre áreas adjacentes e sobre o negócio como um todo é também uma fronteira a desenvolver. Há duas frentes de desenvolvimento simultâneas, consolidar a base técnica e construir a leitura sistêmica do negócio.",
+      2: "Opera com domínio técnico consistente da própria função. A leitura sobre como a área se relaciona com áreas adjacentes e com o negócio como um todo é a área de desenvolvimento principal, a atuação ainda se organiza predominantemente pela lógica da própria função.",
+      3: "Já compreende como sua área se relaciona com áreas adjacentes no fluxo de trabalho. A oportunidade de desenvolvimento está em incorporar essa leitura de forma ativa na tomada de decisão, ampliando a perspectiva sistêmica sobre o negócio.",
+      4: "Domina a leitura do ecossistema, estabelece relações de parceria com outras áreas e influencia decisões que consideram o negócio como um todo.",
+      5: "Exerce influência ampla a partir da perspectiva integrada do negócio, sustentando visão sistêmica mesmo sob pressão de curto prazo e contribuindo para orientar direções estratégicas que consideram o todo."
+    }
+  },
+  {
+    id: 2,
+    group: "A. Conhecimento e Experiência",
+    shortGroup: "A",
+    name: "Conhecimento da Indústria",
+    score: 3,
+    texts: {
+      1: "A trajetória até aqui se desenvolveu em outros setores, sem experiência direta na indústria em questão ou em segmentos que ofereçam transferência significativa de repertório. É uma lacuna importante para a posição em análise.",
+      2: "A experiência direta no segmento ainda está por ser construída, mas traz repertório de setores adjacentes que oferece pontos de contato relevantes como base de aprendizado.",
+      3: "Tem experiência no setor construída ao longo da trajetória. A oportunidade está em aprofundar a proficiência sobre as alavancas competitivas e os desafios estruturais da indústria.",
+      4: "Tem experiência consolidada, conhece as alavancas e desafios da indústria e articula leituras sobre estratégia, performance e resultados de concorrentes e tendências setoriais.",
+      5: "Domina a indústria em profundidade, antecipa tendências futuras e contribui para moldá-las, sendo referência reconhecida no setor."
+    }
+  },
+  {
+    id: 3,
+    group: "A. Conhecimento e Experiência",
+    shortGroup: "A",
+    name: "Experiência Global",
+    score: 3,
+    texts: {
+      1: "A trajetória se desenvolveu até aqui em contexto predominantemente local, com parâmetros de referência ancorados na realidade nacional e códigos operacionais construídos no próprio contexto cultural. A construção de exposição internacional é uma área a ser explorada caso o papel demande ampliação do repertório e capacidade de navegar contextos culturais diversos.",
+      2: "A exposição internacional está em estágio inicial, contempla domínio de idioma estrangeiro e experiências pessoais ou acadêmicas pontuais fora do país. Os parâmetros de referência já começam a incorporar camadas internacionais e a sensibilidade cultural começa a se construir, com espaço para aprofundamento.",
+      3: "Atuou em contexto internacional, em empresa com presença global e exposição a diferentes regiões e países. Construiu repertório relevante para navegar contextos diversos e desenvolveu leitura inicial de códigos culturais distintos, ainda que operando predominantemente a partir do próprio referencial cultural.",
+      4: "Liderou projetos ou times internacionais, com responsabilidade direta sobre entregas em contexto multicultural. A experiência internacional funciona como alavancador ativo de insights sobre o negócio e sustenta a capacidade de adaptar estilo e abordagem a diferentes códigos culturais, operando com sensibilidade entre contextos.",
+      5: "Liderou operações ou unidades de negócio em escala internacional, com accountability sobre performance regional ou global. A amplitude dos parâmetros de referência construídos internacionalmente e a plasticidade para operar entre culturas são parte estrutural do seu repertório, sabe ler contextos diversos, adaptar-se com naturalidade e converter ambos em vantagem competitiva para o negócio."
+    }
+  },
+  {
+    id: 4,
+    group: "A. Conhecimento e Experiência",
+    shortGroup: "A",
+    name: "Escopo de Responsabilidade",
+    score: 3,
+    texts: {
+      1: "A experiência acumulada até aqui ainda não contempla o escopo e a profundidade que a posição demanda. Há um salto relevante de complexidade a ser endereçado antes da transição.",
+      2: "O conhecimento funcional é parcial e aderente às prioridades imediatas do projeto. Há lacunas relevantes em relação ao escopo completo do papel que pedem plano de desenvolvimento estruturado.",
+      3: "O conhecimento funcional é parcial, mas a trajetória recente demonstra aprendizado rápido e prontidão que sustentam o próximo passo com apoio adequado.",
+      4: "Tem o conhecimento e a prontidão necessários para entrar na posição e gerar entrega desde o início, há alta aderência entre a experiência prévia e as exigências do papel, sem curva de aprendizado relevante a ser superada.",
+      5: "Além de estar pronto para a posição atual, já demonstra prontidão para o próximo passo na trajetória de liderança, a combinação de profundidade técnica consolidada, escopo complexo previamente exercido e maturidade de liderança posiciona o executivo como candidato natural para responsabilidades de maior envergadura."
+    }
+  },
+  {
+    id: 5,
+    group: "B. Determinação da Estratégia",
+    shortGroup: "B",
+    name: "Criação de Visão",
+    score: 3,
+    texts: {
+      1: "A atuação se organiza em torno das diretrizes recebidas, com foco na tarefa a ser executada e horizonte centrado no curto prazo. A construção de visão estratégica é uma área de desenvolvimento relevante.",
+      2: "Compreende diagnósticos estratégicos apresentados e os aplica por meio de abordagens padronizadas. O próximo passo é contribuir ativamente para a construção da visão, indo além da replicação de modelos conhecidos.",
+      3: "Faz diagnósticos com autonomia e propõe alternativas apoiado em modelos conhecidos. A oportunidade de desenvolvimento está em consolidar a decisão sem necessidade de apoio externo.",
+      4: "Demonstra autonomia para elaborar diagnósticos complexos, com senso de antecipação. Propõe alternativas por meio da transferência de conhecimento, sendo capaz de identificar novas formas de resolver problemas existentes.",
+      5: "Atua com perspectiva ampla, propondo inovações e antecipando a resolução criativa de problemas. Projeta futuro e cria oportunidades para o negócio."
+    }
+  },
+  {
+    id: 6,
+    group: "B. Determinação da Estratégia",
+    shortGroup: "B",
+    name: "Julgamento",
+    score: 3,
+    texts: {
+      1: "Diante de situações complexas, tende a acolher diagnósticos prontos ou a simplificar prematuramente a análise. O desenvolvimento da capacidade de sustentar complexidade analítica é uma fronteira relevante para o papel.",
+      2: "Acompanha raciocínios analíticos quando conduzidos por outros, mas tem dificuldade de estruturá-los sozinho. A oportunidade está em construir autonomia na condução da análise.",
+      3: "Produz análises consistentes para problemas de curto prazo, com boa identificação dos elementos imediatos em jogo. O próximo degrau de desenvolvimento está em ampliar o horizonte analítico para cenários de maior complexidade e mais longo prazo.",
+      4: "Identifica causa-raiz dos problemas, estabelece relações consistentes de causa e consequência e produz leituras analíticas estruturantes, que organizam o entendimento do time sobre o que está acontecendo. A análise se torna ativa, não apenas descritiva.",
+      5: "Faz análises projetivas e estabelece inferências de alta qualidade mesmo com dado factual incompleto, sustenta pensamento estratégico sob elevada incerteza e ambiguidade, lendo padrões e cenários que outros ainda não veem."
+    }
+  },
+  {
+    id: 7,
+    group: "B. Determinação da Estratégia",
+    shortGroup: "B",
+    name: "Pensamento Independente",
+    score: 3,
+    texts: {
+      1: "Tende a acolher como referência o que vem de figuras de autoridade, usando o outro mais como espelho do que como interlocutor. A construção de autoridade intelectual própria é uma área importante de desenvolvimento para o papel.",
+      2: "Tem senso crítico construído, mas ainda responde a uma necessidade forte de aprovação, o que pode levar a concordar para ser aceito e acompanhar o fluxo predominante do grupo. O desenvolvimento está em sustentar posição mesmo quando diverge, tolerando o desconforto da discordância.",
+      3: "Tem senso crítico consolidado e autoridade intelectual crescente. A oportunidade de desenvolvimento está em externalizar as próprias leituras com mais confiança, especialmente em fóruns de exposição ou diante de figuras de autoridade.",
+      4: "Tem senso crítico consolidado, autonomia intelectual e externaliza seu ponto de vista com autoconfiança e adequação. Usa a autoridade do outro como referência entre várias, não como fonte única de verdade.",
+      5: "Sustenta posicionamentos próprios com contundência, confronta estigmas e questiona o status quo, propondo mudanças a partir de leituras autênticas. Tornou-se fonte de referência intelectual para os outros, sua leitura é procurada justamente pela independência que a caracteriza."
+    }
+  },
+  {
+    id: 8,
+    group: "C. Execução em Busca de Resultados",
+    shortGroup: "C",
+    name: "Impulso para Resultados",
+    score: 3,
+    texts: {
+      1: "A atuação se organiza em torno da tarefa designada, com foco na execução mais do que no resultado final. Aparenta estar enfrentando dificuldades para entregar os objetivos pactuados, o que pede atenção estruturada. O próximo passo envolve tanto a consolidação do compromisso com a entrega quanto o desenvolvimento de uma leitura mais ativa sobre o que precisa ser priorizado.",
+      2: "Entrega quando o contexto é favorável, mas a entrega apresenta volatilidade diante de adversidade, e, quando não se concretiza, a leitura tende a apontar para fatores externos. A capacidade de repriorizar ainda é pouco ativa: segue o que foi pactuado sem rever o que deveria ser feito à luz do momento. O desenvolvimento está em assumir autoria mais consistente do resultado e em construir leitura ativa sobre prioridades.",
+      3: "Entrega o combinado em condições próximas do ideal e acompanha o plano pactuado com disciplina. A oportunidade de desenvolvimento está em dois eixos, sustentar a entrega também em contextos adversos e incorporar uma postura mais ativa de repriorização, lendo quando o plano original precisa ser ajustado pelo que o negócio passou a demandar.",
+      4: "É diligente e consistente, atua com responsabilidade e entrega os objetivos pactuados mesmo em contextos adversos. Consegue rever e repriorizar em linha com as necessidades atuais do negócio, ajustando o foco quando o contexto evolui, mantendo compromisso com o resultado sem apego rígido ao plano original.",
+      5: "É incansável na busca pela excelência, sustentando compromisso com resultado como marca da própria liderança. Repriorizaria ativamente em linha com as necessidades atuais e futuras do negócio, antecipando movimentos de contexto antes que se tornem evidentes e convertendo cada ciclo de entrega em oportunidade de legado e diferenciação."
+    }
+  },
+  {
+    id: 9,
+    group: "C. Execução em Busca de Resultados",
+    shortGroup: "C",
+    name: "Capacidade de Mudança e Inovação",
+    score: 3,
+    texts: {
+      1: "A atuação se apoia fortemente nos padrões estabelecidos, com seguimento rigoroso das regras. A segurança vem da previsibilidade do conhecido, a construção de flexibilidade diante de contextos em mudança é uma área relevante de desenvolvimento.",
+      2: "Atua conforme os padrões definidos e consegue se adaptar quando as regras mudam por demanda externa. O próximo degrau é ampliar a propositividade diante da necessidade de mudança, atuar como agente, não apenas como adaptador.",
+      3: "Trabalha com estilos e abordagens diferentes simultaneamente, apoiando-se em direcionamento para sustentar a adaptação. A oportunidade está em conduzir a mudança com mais autonomia e em tolerar por mais tempo o período de experimentação que antecede a nova consolidação.",
+      4: "Atua de forma propositiva, busca ativamente as melhores formas de atuação, contribui para a evolução dos processos em que está inserido e sustenta o período de incerteza inerente ao novo sem recorrer prematuramente ao padrão antigo.",
+      5: "Quebra paradigmas e propõe inovação disruptiva, deslocando o padrão estabelecido quando necessário ao avanço do negócio. Transita com naturalidade pela fase de experimentação e converte incerteza em oportunidade criativa."
+    }
+  },
+  {
+    id: 10,
+    group: "C. Execução em Busca de Resultados",
+    shortGroup: "C",
+    name: "Tenacidade e Resiliência",
+    score: 3,
+    texts: {
+      1: "A tolerância à frustração é um ponto de atenção, há tendência a reagir com intensidade diante de críticas e contextos adversos, com impacto na sustentação da entrega e nos vínculos adjacentes. O desenvolvimento dessa capacidade é uma fronteira relevante para o papel.",
+      2: "A reação inicial a falhas e críticas pode ser difícil, mas a capacidade de se recompor e retomar a entrega já está presente. A oportunidade de desenvolvimento está em reduzir o custo interno dessas situações e em ampliar a porosidade à experiência como fonte de aprendizado, em vez de apenas superar o momento adverso.",
+      3: "A escuta é seletiva e críticas podem gerar abalo momentâneo, com recuperação que preserva os relacionamentos adjacentes. A área de desenvolvimento está em ampliar a porosidade à crítica como fonte ativa de desenvolvimento, sustentar entrega sob pressão sem que isso se converta em enrijecimento que protege do impacto mas isola da experiência.",
+      4: "Tem alta escuta ativa e porosidade, reage bem a críticas e feedbacks e busca se revisitar a partir do que recebe. Sustenta entrega sob pressão preservando tanto os resultados quanto a qualidade das relações, demonstrando a elasticidade que caracteriza a resiliência saudável.",
+      5: "Trabalha bem sob pressão, pede feedback ativamente e mantém estabilidade emocional mesmo em situações de alta adversidade. Metaboliza a experiência difícil como fonte de desenvolvimento contínuo, mantendo-se poroso e aprendente ao longo da trajetória, o que sustenta não apenas a entrega imediata, mas a vitalidade do executivo ao longo do tempo."
+    }
+  },
+  {
+    id: 11,
+    group: "C. Execução em Busca de Resultados",
+    shortGroup: "C",
+    name: "Decisão",
+    score: 3,
+    texts: {
+      1: "A exposição inerente ao momento decisório gera hesitação que dificulta assumir accountability sobre a decisão. Mesmo quando a análise está clara, o ato de decidir tende a ser adiado ou transferido. O desenvolvimento da coragem decisória é uma fronteira central para o papel.",
+      2: "Tende a prolongar a análise como forma de postergar a decisão, busca esgotar variáveis antes de se comprometer com um ato. A oportunidade está em decidir com informação suficiente, em vez de completa, aceitando que toda decisão implica algum grau de exposição.",
+      3: "O padrão é de elevada aversão a risco, há competência analítica, mas dificuldade no momento de deliberar. O perfil contribui particularmente bem em posições de retaguarda e assessoramento, com oportunidade de desenvolvimento para papéis que exijam decisão direta e frequente.",
+      4: "Decide no tempo certo, com boa avaliação de risco e senso de oportunidade. Assume a decisão como própria, sustenta accountability pelo desdobramento e calibra o tempo da deliberação conforme a situação pede.",
+      5: "Decide com velocidade e assertividade mesmo sob alta pressão, assume risco de forma calibrada e transforma momentos decisórios em marcos de liderança. A coragem decisória é parte estrutural da presença executiva, o time sabe que, quando o momento pede, o líder decide."
+    }
+  },
+  {
+    id: 12,
+    group: "C. Execução em Busca de Resultados",
+    shortGroup: "C",
+    name: "Firmeza",
+    score: 3,
+    texts: {
+      1: "Em contextos de exposição, a tendência é recuar do posicionamento, especialmente diante de figuras de autoridade ou de grupos com opinião consolidada. A construção de presença executiva nesses momentos é uma área central de desenvolvimento.",
+      2: "Diante de figuras de autoridade, há um movimento de ajustar o próprio posicionamento para evitar atrito. O desenvolvimento está em sustentar a posição mesmo quando há custo relacional envolvido.",
+      3: "Se posiciona quando convidado ou convocado, com cuidado para preservar a imparcialidade. A oportunidade está em ocupar o espaço de posicionamento também de forma espontânea, quando a contribuição for relevante.",
+      4: "É habilidoso para sustentar posição em contextos de conflito, atua como mediador, se coloca de forma adequada e respeita os limites dos interlocutores. Demonstra a flexibilidade que caracteriza a firmeza saudável, sustenta o essencial sem precisar vencer o outro.",
+      5: "É firme, contundente e autoconfiante, sustenta posicionamentos próprios com clareza e mantém a potência do próprio ponto de vista sem se tornar rígido. Sabe escutar argumentos contrários genuinamente, recalibra quando faz sentido e mantém o essencial com presença serena, a firmeza se apoia em autoridade intelectual consolidada, não em defesa."
+    }
+  },
+  {
+    id: 13,
+    group: "D. Liderança de Equipes",
+    shortGroup: "D",
+    name: "Formação de Equipes e Estrutura",
+    score: 3,
+    texts: {
+      1: "Tende a manter a estrutura como a recebe, sem promover reflexões frequentes sobre a relação entre arquitetura e negócio. O desenvolvimento do pensamento sobre design organizacional como variável estratégica é uma fronteira central para o papel.",
+      2: "Pensa a estrutura com mindset funcional, promovendo alto grau de especialização dentro da área sob sua responsabilidade. A oportunidade de desenvolvimento está em incorporar a leitura das relações de adjacência e interdependência com outras áreas, ampliando a perspectiva sistêmica sobre o desenho organizacional.",
+      3: "Planeja a estrutura em linha com o orçamento disponível, garantindo a entrega de resultados e favorecendo a estratégia de desenvolvimento do time.",
+      4: "Demonstra disposição para repensar a estrutura em linha com as diretrizes estratégicas, atuando para otimizar o orçamento e acelerar o desenvolvimento dos times.",
+      5: "Traz criatividade para desafiar o modelo organizacional vigente, propondo estruturas que redesenham o modelo de trabalho na organização e ampliam sua capacidade de criação de valor."
+    }
+  },
+  {
+    id: 14,
+    group: "D. Liderança de Equipes",
+    shortGroup: "D",
+    name: "Gestão de Desempenho",
+    score: 3,
+    texts: {
+      1: "Ainda não tem sistemática clara de indicadores e a delegação oscila entre excesso de detalhe e ausência de acompanhamento. O sistema liderado aparenta operar sem eixo visível de gestão, o desenvolvimento dessa disciplina é uma fronteira central para o papel.",
+      2: "Envolve-se demasiadamente em atividades operacionais e táticas. O efeito é duplo, gera dependência na equipe e consome energia estratégica que poderia estar em outro lugar. A área de desenvolvimento está em construir tolerância à incerteza inerente à delegação, confiando mais na capacidade do time de entregar sem supervisão próxima.",
+      3: "Acompanha indicadores e responde aos problemas à medida que aparecem. A oportunidade de desenvolvimento está em antecipar movimentos, ler tendências no sistema antes que se tornem problemas visíveis e intervir no tempo certo, nem cedo demais (o que inibe a autonomia do time) nem tarde demais (o que compromete o resultado).",
+      4: "Sustenta accountability sobre o resultado sem executar a operação. Acompanha por indicadores, delega adequadamente, antevê problemas e calibra as intervenções conforme o momento pede, mais diretivo em situações críticas, mais delegador quando o time está no fluxo.",
+      5: "Exerce a gestão de desempenho como espaço de formação do time, delega com o duplo propósito de entregar resultado e desenvolver pessoas. Sustenta visão macro sobre a performance da área, intervém cirurgicamente quando necessário e transforma a própria dinâmica de acompanhamento em instrumento de desenvolvimento de lideranças."
+    }
+  },
+  {
+    id: 15,
+    group: "D. Liderança de Equipes",
+    shortGroup: "D",
+    name: "Gestão de Talentos",
+    score: 3,
+    texts: {
+      1: "A dinâmica de compartilhar crédito, delegar exposição e investir no desenvolvimento do time é um território significativo a desenvolver, o desenvolvimento do outro ainda não aparece como prioridade ativa da liderança. A postura de recrutar e avaliar pessoas também apresenta espaço relevante para amadurecimento, com tendência a priorizar aderência ao próprio estilo em vez de potência complementar.",
+      2: "A contribuição ao desenvolvimento se concentra na dimensão técnica de equipes operacionais, ajudar as pessoas a fazerem melhor o que já fazem. O próximo passo é construir a atuação como líder de líderes, investindo no desenvolvimento de camadas mais complexas da organização e sustentando o crescimento de pessoas cujo potencial vai além do escopo atual.",
+      3: "Incorpora rituais de feedback e desenvolvimento como parte estruturada da gestão. A oportunidade de desenvolvimento está em apurar o discernimento entre alta performance e alto potencial, e em deslocar o foco de uma dinâmica mais autocentrada (em que o desenvolvimento do time é visto a partir de como serve ao líder) para uma lógica de formação genuína de novos líderes, que existem para além de sua própria trajetória.",
+      4: "Tem rituais maduros de feedback, sustenta planos estruturados de desenvolvimento, exerce liderança situacional e consegue recrutar e desenvolver pessoas diferentes de si, incluindo pessoas com talentos que o próprio líder não tem. Atua como líder de líderes, sustentando o desenvolvimento do outro como propósito legítimo da liderança.",
+      5: "É líder-coach e mentor consolidado, modela comportamento e tem track record consistente de formação de líderes que assumiram posições relevantes, inclusive posições equivalentes ou superiores à própria. Faz do desenvolvimento do outro um pilar do seu próprio legado profissional, encontrando satisfação na potência alheia que sustentou."
+    }
+  },
+  {
+    id: 16,
+    group: "D. Liderança de Equipes",
+    shortGroup: "D",
+    name: "Estilo de Gestão",
+    score: 3,
+    texts: {
+      1: "O estilo se apoia predominantemente em dinâmica impositiva e centralizadora, sustentada pela estrutura hierárquica e pelo reconhecimento individual dos resultados. A construção de um repertório mais amplo de liderança, que incorpore inspiração, delegação, horizontalidade e crédito coletivo, é uma fronteira central de desenvolvimento para o papel.",
+      2: "A mobilização se dá predominantemente pela figura de poder do cargo, com tendência à centralização e à lógica hierárquica. Há abertura para reconhecer a contribuição do time, mas o crédito ainda tende a se concentrar na figura do líder. A oportunidade de desenvolvimento está em construir progressivamente a liderança por influência como fonte complementar de autoridade.",
+      3: "Exercita delegação e busca relações mais horizontais com o time. O repertório de influência ainda está em construção, há uma tendência a recorrer à autoridade do cargo em momentos de maior pressão ou exposição, mesmo quando a inspiração seria mais mobilizadora. A consciência sobre os quatro eixos está presente, e o desenvolvimento se dá por exposição continuada a contextos que exijam liderança por influência.",
+      4: "Exerce liderança inspiradora, com delegação consistente e relações mais horizontais com o time. Compartilha crédito, promove a exposição do time como alavanca de desenvolvimento e modela comportamento. Integra autoridade formal e influência pessoal com consistência.",
+      5: "Exerce liderança referencial em todos os quatro eixos, inspira mais do que impõe, delega com confiança, atua com horizontalidade genuína e faz do crédito coletivo parte estrutural do seu estilo. Acumula ao longo da trajetória casos consistentes de formação de líderes que assumiram posições relevantes, tornando-se referência para outros líderes da organização."
+    }
+  },
+  {
+    id: 17,
+    group: "E. Relacionamento e Influência",
+    shortGroup: "EFGH",
+    name: "Impacto e Impressão",
+    score: 3,
+    texts: {
+      1: "A presença executiva ainda está em construção, a ocupação do espaço interpessoal acontece com dificuldade, com forte autocrítica e tendência a recuar de momentos de exposição. O perfil contribui melhor em posições de bastidor, com oportunidade de desenvolvimento para papéis que exigem presença pública sustentada.",
+      2: "Se expõe quando solicitado, geralmente em temas nos quais tem alta proficiência técnica. Fora desse terreno seguro, a presença tende a recuar. A oportunidade de desenvolvimento está em construir presença também em contextos menos familiares, sustentando posicionamento pela autoridade do papel, não apenas pela autoridade do conhecimento técnico.",
+      3: "Gera impacto positivo e se posiciona no que é esperado do papel e da posição. A presença opera bem dentro do escopo formal da função, a oportunidade de desenvolvimento está em ampliar a presença para momentos em que a posição institucional precisa ir além do que é estritamente esperado, ocupando espaço com iniciativa em vez de apenas responder ao chamado.",
+      4: "Se manifesta com autoconfiança, se posiciona com adequação ao contexto e respeita os limites dos interlocutores. A presença é consistente, calibrada ao registro de cada situação, e sustenta a autoridade do papel com naturalidade.",
+      5: "Tem presença executiva sólida, ocupa o espaço que o papel demanda com autoridade serena, representa a organização em contextos externos com qualidade institucional e calibra o registro conforme a audiência (mais contido em reuniões técnicas, mais expansivo em momentos de mobilização coletiva). A presença se apoia em segurança interna, não em necessidade de ser notado, é contundente sem ser exibicionista, marcante sem ser intrusiva."
+    }
+  },
+  {
+    id: 18,
+    group: "E. Relacionamento e Influência",
+    shortGroup: "EFGH",
+    name: "Capacidade Relacional",
+    score: 3,
+    texts: {
+      1: "A construção de vínculos profissionais ainda é uma área de dificuldade, o estilo tende a manter as pessoas à distância e a estabelecer poucos pontos de conexão interpessoal sustentada. A construção dessa capacidade relacional é uma área relevante de desenvolvimento, especialmente em papéis que dependem de vínculos para operar.",
+      2: "Aparentemente menos acessível em primeira aproximação, mas se abre com o tempo e é capaz de construir conexões reais quando há confiança estabelecida. A oportunidade de desenvolvimento está em reduzir o tempo necessário para essa abertura inicial, especialmente em contextos onde a velocidade da relação importa para o trabalho.",
+      3: "Se relaciona com qualidade quando identifica propósito ou necessidade direta para a relação. A oportunidade de desenvolvimento está em ampliar a manutenção dos vínculos para além do propósito imediato, investindo nas relações também quando elas não estão diretamente ativas, o que sustenta uma rede que estará viva quando for necessária.",
+      4: "Constrói relações como investimento profissional consistente, usa o vínculo como espaço de troca de conhecimentos, experiências e aprendizados, e mantém relações vivas ao longo do tempo. A confiabilidade relacional é parte da forma como opera no ambiente.",
+      5: "Tem alta capacidade de construir e sustentar vínculos profissionais sólidos, independentemente do volume da rede, as relações são marcadas por reciprocidade, confiabilidade e profundidade calibrada. É alguém com quem o ambiente sabe que pode contar, e essa qualidade relacional se torna ativo estratégico, abre acesso, sustenta colaborações de longo prazo e cria condições para mobilizar quando necessário."
+    }
+  },
+  {
+    id: 19,
+    group: "E. Relacionamento e Influência",
+    shortGroup: "EFGH",
+    name: "Convencimento e Persuasão",
+    score: 3,
+    texts: {
+      1: "A atuação se dá predominantemente nos bastidores, geralmente com conhecimento técnico relevante e capacidade de fornecer dados, mas com dificuldade de convertê-los em argumentos que movam opiniões. A construção da força argumentativa como capacidade ativa é uma área relevante de desenvolvimento, especialmente em papéis de exposição e influência.",
+      2: "Quando solicitado, emite opinião com base no conhecimento técnico, mas não atua proativamente para convencer. A oportunidade de desenvolvimento está em ampliar o protagonismo argumentativo, sustentando posições com mais iniciativa e construindo argumentos que vão além da apresentação de dados.",
+      3: "Exerce influência argumentativa dentro do próprio know-how, convence consistentemente em assuntos sobre os quais tem domínio técnico ou funcional. A oportunidade de desenvolvimento está em ampliar essa capacidade para áreas fora do próprio domínio, sustentando argumento pela qualidade do raciocínio mesmo quando não há autoridade técnica de base.",
+      4: "Consegue influenciar fora do próprio know-how, questiona premissas mesmo em áreas de menor expertise técnica e atua como formador de opinião. A força argumentativa se sustenta pela qualidade do raciocínio, não apenas pela autoridade do conhecimento.",
+      5: "É contundente e firme em suas visões, com poder argumentativo capaz de fazer o outro repensar e mudar de opinião, inclusive em assuntos sensíveis ou em contextos de divergência. Ponto de atenção quando essa potência argumentativa se torna excessivamente diretiva, gerando concordância de superfície em vez de adesão genuína; o convencimento maduro deixa espaço para que o outro continue pensando depois da conversa."
+    }
+  },
+  {
+    id: 20,
+    group: "E. Relacionamento e Influência",
+    shortGroup: "EFGH",
+    name: "Capacidade de Mobilização",
+    score: 3,
+    texts: {
+      1: "O perfil opera predominantemente como contribuidor individual, a capacidade de mobilizar outros pelo vínculo e pela articulação ainda está em construção. A construção dessa capacidade é uma área central de desenvolvimento, especialmente em papéis que dependem da mobilização coletiva para entregar.",
+      2: "Consegue mobilizar elos diretos da cadeia operacional para ajustar processos, fluxos de informação e tarefas pontuais. A oportunidade de desenvolvimento está em ampliar o escopo da mobilização, passando da articulação operacional para a capacidade de mobilizar pessoas pela visão e pelo vínculo, não apenas pelo processo.",
+      3: "É um mobilizador eficaz de processos e fluxos, mas a mobilização afetiva de pessoas, produzir adesão genuína em torno de objetivos compartilhados, ainda não é parte central da forma de operar. A oportunidade de desenvolvimento está em construir engajamento que vá além da execução do processo, ancorado no vínculo e no propósito.",
+      4: "Engaja pessoas em torno de mudanças e objetivos, mobilizando não apenas pelo processo, mas pela articulação da visão e pelo vínculo construído. As pessoas se comprometem não porque precisam, mas porque querem fazer parte. A capacidade de articulação sustenta o engajamento ao longo do tempo.",
+      5: "É inspiracional, sustenta alta capacidade de articulação mesmo entre stakeholders com interesses divergentes, alinhando direções comuns onde antes havia tensão. Exerce o poder com conforto e naturalidade, o que reforça a legitimidade da liderança e amplia ainda mais a capacidade de mobilizar. A confiança que constrói se torna o substrato sobre o qual o coletivo opera."
+    }
+  },
+  {
+    id: 21,
+    group: "E. Relacionamento e Influência",
+    shortGroup: "EFGH",
+    name: "Comunicabilidade",
+    score: 3,
+    texts: {
+      1: "A comunicação apresenta dificuldade de calibragem, seja por excesso (prolixidade, dificuldade de editar e selecionar o que é relevante para o interlocutor) seja por restrição (compartilha pouco, escuta limitada). A construção da fluência comunicativa como função executiva é uma área relevante de desenvolvimento, especialmente em papéis que dependem da qualidade da interlocução.",
+      2: "Compartilha ou se manifesta quando solicitado, mas a comunicação tende a operar a partir do próprio referencial, sem ajuste deliberado à audiência. A oportunidade de desenvolvimento está em construir mais sensibilidade ao interlocutor, adaptar conteúdo, forma e linguagem ao que o outro precisa para acompanhar e responder.",
+      3: "Compartilha e se manifesta com qualidade nas áreas em que tem domínio e confiança de contribuição. A oportunidade de desenvolvimento está em ampliar a presença comunicativa também em áreas menos confortáveis, sustentando articulação mesmo quando o terreno é menos seguro.",
+      4: "Comunica de forma estruturada, calibra o conteúdo à maturidade da audiência e equilibra fala e escuta com naturalidade. A interlocução é fluida, dialógica, e produz conversa que faz o pensamento avançar tanto para si quanto para o interlocutor.",
+      5: "Possui retórica diferenciada e alta capacidade de simplificação, sabe traduzir conteúdo complexo em formulações acessíveis sem perder densidade, adapta o registro à audiência com sensibilidade fina e usa a comunicação como instrumento de liderança. A escuta é tão refinada quanto a fala, ouve com presença, integra o que recebe e responde de forma que reconhece e valoriza o interlocutor."
+    }
+  },
+  {
+    id: 22,
+    group: "F. Aprendizagem e Raciocínio",
+    shortGroup: "EFGH",
+    name: "Capacidade Analítica",
+    score: 3,
+    texts: {
+      1: "O raciocínio tende a operar de forma pouco estruturada, aceita informações como são apresentadas, tem dificuldade de organizar ideias complexas de forma clara e de decompor problemas em elementos manejáveis. A construção de uma arquitetura de pensamento mais estruturada é uma área relevante de desenvolvimento para o papel.",
+      2: "Consegue correlacionar fatos e organizar informação em situações familiares e operacionais, mas tem dificuldade de estruturar problemas novos ou de complexidade maior. A oportunidade de desenvolvimento está em ampliar o repertório de ferramentas de estruturação do pensamento, construindo capacidade de decompor complexidade progressivamente maior.",
+      3: "Estrutura problemas com clareza e raciocina de forma lógica e organizada em seu próprio domínio de atuação. A oportunidade de desenvolvimento está em ampliar essa capacidade para contextos menos familiares, sustentando clareza estrutural mesmo quando a matéria-prima do pensamento é menos habitual.",
+      4: "Possui arquitetura cognitiva sólida, raciocina com clareza, decompõe complexidade com naturalidade, organiza ideias de forma lógica e consistente. É capaz de estruturar problemas complexos em diferentes domínios, mantendo o rigor do pensamento como padrão estável.",
+      5: "Possui alta qualidade cognitiva, raciocina com sofisticação estrutural, articula relações complexas com elegância e é referência analítica no ambiente em que atua. A própria forma como organiza um problema já contribui para que outros pensem melhor, o pensamento estruturado se torna ferramenta de liderança."
+    }
+  },
+  {
+    id: 23,
+    group: "F. Aprendizagem e Raciocínio",
+    shortGroup: "EFGH",
+    name: "Capacidade Conceitual",
+    score: 3,
+    texts: {
+      1: "A absorção de novos conhecimentos acontece com mais esforço quando o conteúdo se afasta da área de atuação conhecida, e a transição entre diferentes domínios intelectuais apresenta dificuldade. A construção dessa amplitude intelectual é uma área relevante de desenvolvimento para o papel.",
+      2: "Absorve informação de forma receptiva quando apresentada, mas ainda não faz com proatividade o movimento de buscar conhecimento em áreas distintas da sua. A oportunidade de desenvolvimento está em construir uma postura mais ativa de expansão do repertório, indo além do que é trazido pelo próprio trabalho.",
+      3: "Tem repertório consolidado na própria área e aprofundamento em domínios diretamente relacionados. A oportunidade de desenvolvimento está em ampliar a circulação intelectual para áreas mais distantes, construindo pontes conceituais que enriquecem a leitura do próprio campo.",
+      4: "Possui amplitude intelectual real, transita com fluidez entre áreas distintas, busca ativamente repertório fora do próprio domínio e é capaz de transferir conhecimento entre campos, abstraindo padrões que iluminam o trabalho. Mantém-se atualizado com intencionalidade.",
+      5: "Possui alta capacidade de absorção e integração de conhecimento, pensa em alto nível de abstração, articula com elegância conexões entre domínios aparentemente distantes e sintetiza ideias complexas em formulações acessíveis. Essa amplitude intelectual se torna instrumento de liderança: traz perspectivas do conhecimento que reenquadram a leitura do negócio e ampliam o horizonte conceitual do time."
+    }
+  },
+  {
+    id: 24,
+    group: "F. Aprendizagem e Raciocínio",
+    shortGroup: "EFGH",
+    name: "Curiosidade",
+    score: 3,
+    texts: {
+      1: "A postura diante do aprendizado se apoia fortemente em certezas consolidadas, áreas de interesse tendem a ser restritas e há resistência a revisar convicções estabelecidas. A construção de uma abertura mais ativa ao que ainda não se sabe é uma área relevante de desenvolvimento para o papel, especialmente em contextos de mudança acelerada.",
+      2: "A curiosidade se manifesta de forma seletiva, o executivo se interessa e aprende com profundidade sobre temas de afinidade imediata, mas tende a ser menos poroso a conteúdos fora dessa zona. A oportunidade de desenvolvimento está em ampliar o leque de interesse, abrindo-se a áreas que não estão diretamente conectadas ao trabalho cotidiano.",
+      3: "A curiosidade opera reativamente, o executivo busca aprender e ampliar repertório quando a situação exige, mas ainda não faz desse movimento uma postura ativa e constante. A oportunidade está em transformar a curiosidade em prática cotidiana, integrada ao próprio ritmo de trabalho.",
+      4: "Mantém postura proativa de aprendizado, tem amplitude de interesses, se mantém atualizado sobre tendências e tecnologias do próprio campo e de campos adjacentes, e busca ativamente novas formas de fazer. A curiosidade é parte integrante do seu modo de operar.",
+      5: "Possui curiosidade viva e intelectualmente vigorosa, explora ativamente áreas distantes do próprio domínio, questiona paradigmas consolidados (inclusive os próprios), antecipa tendências e é frequentemente early adopter de ideias e práticas. Faz da descoberta uma fonte de energia: a vitalidade do seu pensamento contagia e eleva o nível de curiosidade do time e do ambiente."
+    }
+  },
+  {
+    id: 25,
+    group: "F. Aprendizagem e Raciocínio",
+    shortGroup: "EFGH",
+    name: "Rapidez de Aprendizagem",
+    score: 3,
+    texts: {
+      1: "A assimilação de novos conteúdos acontece com dificuldade, e os métodos de aprendizagem utilizados ainda não sustentam um processo fluente de incorporação de conhecimento. A construção de uma prática de aprendizagem mais estruturada é uma área relevante de desenvolvimento para o papel.",
+      2: "Prioriza aprendizado prático, incorporando conhecimento pela via da experiência direta, mas tende a depender de orientação proativa para aprofundar e não complementa o aprendizado com estudo conceitual autônomo. A oportunidade de desenvolvimento está em diversificar os modos de aprender, integrando a dimensão conceitual à prática.",
+      3: "Tem boa capacidade cognitiva para o aprendizado, mas o esforço dedicado à absorção de novos conteúdos ainda não é consistente, aprende rapidamente quando se engaja, mas o engajamento é intermitente. A oportunidade de desenvolvimento está em transformar essa capacidade em prática constante, com disciplina de estudo proporcional ao potencial cognitivo disponível.",
+      4: "Sustenta prática dedicada de aprendizagem, investe tempo e energia de forma consistente, absorve novos conhecimentos com qualidade e constrói repertório em ritmo proporcional ao esforço empregado. A aprendizagem é parte organizada do próprio funcionamento.",
+      5: "Combina velocidade cognitiva e disciplina de estudo, assimila conteúdos complexos com fluidez, faz conexões com pouca informação disponível, e sustenta uma prática contínua de aprendizagem que mantém o repertório sempre atualizado. Aprende de forma autônoma e utiliza o próprio ritmo de aprendizado como vantagem competitiva."
+    }
+  },
+  {
+    id: 26,
+    group: "G. Perspicácia Interpessoal",
+    shortGroup: "EFGH",
+    name: "Leitura do Ambiente",
+    score: 3,
+    texts: {
+      1: "A leitura do ambiente se apoia predominantemente no que é dito e formalizado. As dinâmicas implícitas, alianças não-declaradas, tensões subjacentes, diferenças entre poder real e poder formal, ainda não entram ativamente no radar. A construção dessa capacidade de percepção sistêmica é uma área relevante de desenvolvimento para o papel.",
+      2: "Percebe algumas dinâmicas implícitas quando elas se tornam evidentes, mas a leitura tende a ser reativa, não antecipada. A oportunidade de desenvolvimento está em construir uma percepção mais ativa do que se passa no sistema, lendo sinais antes que se tornem explícitos.",
+      3: "Lê bem as dinâmicas do próprio círculo imediato e incorpora essa leitura na forma de operar. A oportunidade está em ampliar o alcance da percepção para dinâmicas mais amplas da organização, alianças entre áreas, tensões no nível do comitê executivo, movimentações políticas que ultrapassam o escopo direto.",
+      4: "Lê com acuidade as dinâmicas implícitas do ambiente, percebe interesses, motivadores e movimentações que não estão formalizados, e usa essa leitura para calibrar sua atuação. Opera com consciência do sistema político-organizacional, não apenas do plano formal.",
+      5: "Possui alta sensibilidade para as dinâmicas sistêmicas do ambiente, antecipa movimentos antes que se manifestem e lê com precisão quem tem poder real, quais são as alianças estruturantes e o que está em jogo em cada contexto. Usa essa leitura como instrumento estratégico, navega com naturalidade entre o plano formal e o plano político da organização."
+    }
+  },
+  {
+    id: 27,
+    group: "G. Perspicácia Interpessoal",
+    shortGroup: "EFGH",
+    name: "Estratégia de Influência",
+    score: 3,
+    texts: {
+      1: "A atuação no campo da influência apresenta dificuldades, seja por retraimento, com dificuldade de se posicionar para influenciar, seja por buscar influência por caminhos implícitos que contornam a comunicação direta das intenções. A construção de uma estratégia de influência transparente e ativa é uma área central de desenvolvimento para o papel.",
+      2: "Prioriza a influência em conversas individuais e em canais mais controlados, garantindo o acato às suas ideias pela via da proximidade pessoal. A oportunidade de desenvolvimento está em construir capacidade de influenciar também em fóruns mais amplos, onde a dinâmica é coletiva e menos previsível.",
+      3: "Exerce influência com consciência sobre interesses em jogo, mediando e negociando quando necessário. A oportunidade está em ampliar a estratégia, lendo com mais antecedência os fóruns onde a influência precisa ser construída e calibrando a abordagem conforme o tipo de interlocutor.",
+      4: "É articulador, sabe se posicionar com transparência, comunica intenções com clareza, influencia tanto individualmente quanto em grupo. Opera com maturidade política no sentido positivo: reconhece a organização como campo de interesses legítimos e constrói alinhamento a partir daí.",
+      5: "Exerce influência com sofisticação estratégica e integridade, sabe quando mobilizar qual interlocutor, como sequenciar conversas, onde construir alianças, e o faz sempre com as intenções explicitadas. É referência em articulação organizacional, constrói consenso em contextos complexos e faz da transparência das intenções a base da sua credibilidade política."
+    }
+  },
+  {
+    id: 28,
+    group: "G. Perspicácia Interpessoal",
+    shortGroup: "EFGH",
+    name: "Empatia",
+    score: 3,
+    texts: {
+      1: "A atuação tende a ser pragmática e centrada no que precisa ser feito, com pouca consideração pelo impacto da forma como age ou se comunica sobre o outro. A autoconsciência sobre as próprias emoções e reações em situações interpessoais ainda está em construção, o que limita a possibilidade de ler o outro em seus próprios termos. A construção dessa capacidade reflexiva é uma área relevante de desenvolvimento.",
+      2: "Considera o outro, mas a leitura que faz dele é fortemente marcada pelas próprias emoções e pontos de vista. A oportunidade de desenvolvimento está em ampliar a autoconsciência sobre essas emoções e pontos de vista, reconhecer o que é seu é o que abre espaço para ver o outro com clareza.",
+      3: "Consegue compreender a perspectiva do outro quando a situação o convoca, demonstrando alguma capacidade de distinguir o que é seu do que é do outro. Esse movimento reflexivo opera, mas ainda não de forma proativa, a oportunidade está em antecipá-lo como parte integrante da forma de operar, não apenas quando o contexto exige.",
+      4: "Se observa antes de observar o outro, distinguindo com clareza o que é seu do que é do outro, e avalia situações sob múltiplas perspectivas com acuidade genuína. Regula bem a distância emocional, sente quando a situação pede proximidade e quando pede deslocamento para decidir, sem se fundir nem se blindar.",
+      5: "Possui alta capacidade de leitura do outro e a usa como alavanca de liderança, sabe o que está em si, sabe o que está no outro, ressonar afetivamente quando a situação pede e sustenta o vínculo mesmo em decisões difíceis. Ponto de atenção quando a sensibilidade fica expandida a ponto de dificultar a sustentação de decisões impopulares necessárias ao papel."
+    }
+  },
+  {
+    id: 29,
+    group: "G. Perspicácia Interpessoal",
+    shortGroup: "EFGH",
+    name: "Integridade",
+    score: 3,
+    texts: {
+      1: "A trajetória apresenta sinais que geram pontos de atenção ética, episódios em que regras ou princípios de compliance parecem ter sido relativizados em função de vantagem ou conveniência. A recomposição dessa dimensão é uma área crítica de desenvolvimento, que pode ter implicações sobre a aderência ao papel.",
+      2: "Há uma tendência a adaptar os próprios valores e posições em função do que parece ser politicamente conveniente, especialmente para agradar superiores ou obter aceitação. A autenticidade se flexibiliza sob pressão. A oportunidade de desenvolvimento está em construir uma base interna mais sólida, que sustente a consistência de valores independentemente do contexto político.",
+      3: "Sustenta seus valores na maior parte dos contextos, mas pode haver zonas de acomodação quando a pressão é muito alta, momentos em que a consistência entre valores e ação fica mais frágil. A oportunidade está em consolidar essa consistência de forma mais robusta, especialmente em contextos de alta exposição ou alta pressão.",
+      4: "Opera com integridade ética sólida e autenticidade consistente, não se submete a situações de desvio ético e sustenta seus valores mesmo diante de pressão política. Há coerência clara entre o que acredita, o que diz e o que faz, o que torna seu comportamento previsível e confiável ao longo do tempo.",
+      5: "A integridade é parte estrutural de sua presença executiva, sustenta padrões éticos elevados tanto nas próprias ações quanto nos sistemas que lidera, tornando-se referência no ambiente organizacional. Cria condições para que a integridade seja possível também para outros: estrutura processos que previnem desvios, apoia quem precisa sustentar posições éticas difíceis e é procurado como interlocutor em situações de dilema moral."
+    }
+  },
+  {
+    id: 30,
+    group: "G. Perspicácia Interpessoal",
+    shortGroup: "EFGH",
+    name: "Senso de Humor",
+    score: 3,
+    texts: {
+      1: "O estilo apresenta dificuldade de acessar a dimensão lúdica no trabalho, seja por um registro de seriedade rígida que deixa pouco espaço para leveza, seja por uma leveza excessiva que dificulta sustentar gravidade quando o contexto pede. O desenvolvimento da capacidade de calibrar seriedade e leveza conforme a situação é uma área relevante para o papel.",
+      2: "A dimensão lúdica tende a ser vista como secundária ou deslocada do ambiente profissional, o senso de dever ocupa lugar central e o espaço para leveza fica reduzido. A oportunidade de desenvolvimento está em reconhecer a leveza como parte legítima e produtiva do trabalho, não como interrupção dele.",
+      3: "Tende a manter o registro sério no ambiente de trabalho e a acessar a leveza em contextos mais informais. A oportunidade está em integrar mais fluidamente as duas dimensões no cotidiano profissional, permitindo que a leveza ocupe espaço também nos momentos de maior formalidade, quando ela serve ao vínculo e à qualidade da relação.",
+      4: "Valoriza o vínculo interpessoal e traz leveza ao ambiente com naturalidade, contribui para um clima de trabalho em que as pessoas se sentem à vontade para se expressar. Usa o humor de forma respeitosa e inclusiva, cuidando para que ele não se torne defesa contra o que precisa ser discutido seriamente.",
+      5: "Exerce a leveza como recurso maduro de liderança, sabe rir de si mesmo, reconhecer a própria imperfeição com naturalidade e usar isso para criar um ambiente onde as pessoas também podem ser humanas. Transforma momentos de falha ou tensão em oportunidade de fortalecimento de vínculo, sustentando um clima em que o grupo consegue ser ao mesmo tempo produtivo e humano."
+    }
+  },
+  {
+    id: 31,
+    group: "G. Perspicácia Interpessoal",
+    shortGroup: "EFGH",
+    name: "Segurança Interna",
+    score: 3,
+    texts: {
+      1: "A base interna apresenta fragilidade, há forte dependência da validação externa para sustentar a atuação, e uma autocrítica interior rigorosa que cobra o executivo de forma difícil de administrar. Feedbacks e críticas tendem a ser recebidos como ameaça à própria imagem. A construção de uma base interna mais sólida é uma área central de desenvolvimento para o papel.",
+      2: "A autoconfiança está construída na superfície, mas a base interna ainda oscila, o executivo consegue se mostrar seguro em contextos conhecidos, mas tende a se desorganizar em situações de exposição ou divergência, podendo reagir defensivamente a feedbacks. A oportunidade de desenvolvimento está em construir uma base que dispense a necessidade constante de confirmação externa.",
+      3: "Possui maturidade emocional, consegue conviver com frustrações e com o fato de não agradar a todos, embora isso ainda implique algum custo interno. A oportunidade está em reduzir esse custo, ampliando a capacidade de sustentar divergência e crítica com tranquilidade, sem que isso demande esforço emocional significativo.",
+      4: "Opera a partir de uma base interna sólida, recebe feedbacks e divergências com abertura genuína, sem sentir a autoestima ameaçada, e consegue reconhecer erros e recalibrar sem que isso seja lido como fraqueza. A segurança interna sustenta a presença executiva em contextos de alta exposição.",
+      5: "É independente emocionalmente e se mantém inteiro diante de qualquer interlocutor, do subordinado ao conselho, do feedback elogioso à crítica mais contundente. Essa solidez interna libera sua capacidade de escutar genuinamente, sustentar vínculos, reconhecer o que precisa ser recalibrado e liderar com autenticidade. Ponto de atenção quando a segurança interna se aproxima do autorreferencial, quando a base tão sólida começa a limitar a porosidade à experiência do outro."
+    }
+  },
+  {
+    id: 32,
+    group: "H. Motivação",
+    shortGroup: "EFGH",
+    name: "Impulso por Competição",
+    score: 3,
+    texts: {
+      1: "A relação com a competição apresenta dificuldades, seja pelo registro competitivo operar de forma pouco construtiva (com foco em que o outro não tenha, mais do que na própria superação), seja por recuar da competição mesmo saudável, evitando contextos de comparação e atrito. A construção de uma relação madura com a competição é uma área relevante de desenvolvimento para o papel.",
+      2: "Prioriza o sucesso individual, com tendência a operar em lógica de competição isolada em vez de inserida no coletivo. O impulso competitivo existe e é ativo, mas ainda não incorpora a dimensão de time. A oportunidade de desenvolvimento está em ampliar o horizonte competitivo, sustentar a ambição própria sem que ela concorra com a ambição do coletivo.",
+      3: "Opera bem em contextos cooperativos quando há propósito claro e objetivo definido, mas pode ter dificuldade em contextos onde o propósito coletivo é menos nítido ou o atrito competitivo é mais presente. A oportunidade de desenvolvimento está em sustentar contribuição cooperativa mesmo quando o contexto é ambíguo ou atritivo.",
+      4: "Combina ambição pessoal com generosidade coletiva, reconhece autoria, prioriza o sucesso do time, se dispõe a se desdobrar para ajudar colegas ou subordinados. O impulso competitivo está maduro: quer vencer, mas quer vencer junto.",
+      5: "É genuinamente ambicioso, busca sistematicamente ampliar o horizonte do que é possível alcançar, no próprio desempenho e no do coletivo que lidera. Ponto de atenção quando a ambição se aproxima da busca por objetivos inalcançáveis que geram ilusões ou sobrecarga do time; a ambição madura é expansiva, mas calibrada pela realidade do que é sustentável."
+    }
+  },
+  {
+    id: 33,
+    group: "H. Motivação",
+    shortGroup: "EFGH",
+    name: "Impulso Empreendedor",
+    score: 3,
+    texts: {
+      1: "A disposição para operar em contextos de incerteza é uma área de dificuldade, o estilo busca contextos mais estáveis e previsíveis, e contextos ambíguos ou de risco tendem a gerar recuo. A construção de maior apetite por ambiguidade é uma área relevante de desenvolvimento, especialmente em papéis que operam em ambiente de alta mudança.",
+      2: "Não resiste ativamente à mudança ou ao risco, mas também não é propositivo diante deles, aguarda direcionamento em vez de iniciar movimento. A oportunidade de desenvolvimento está em construir protagonismo diante da incerteza, atuando como agente em vez de apenas como adaptador.",
+      3: "Parte para a ação em contextos ambíguos desde que tenha uma âncora de segurança (apoio institucional, escopo bem definido, rede de suporte). A oportunidade de desenvolvimento está em operar com menos dependência dessas âncoras externas, sustentando a ação inclusive quando o terreno é menos estruturado.",
+      4: "É flexível, navega bem na ambiguidade, trabalha bem com recursos escassos e sabe pivotar quando o contexto exige. O apetite por contextos de incerteza é ativo e parte da forma de operar, a reinvenção é vivida como possibilidade, não como ameaça.",
+      5: "Tem alta disposição empreendedora, se energiza genuinamente em contextos de incerteza estrutural, opera com inovação e apetite calibrado por risco (não pela adrenalina do risco, mas pela oportunidade que o risco abre). Reinventa-se ao longo da trajetória com plasticidade identitária sólida, transita entre papéis e contextos sem perder coerência interna."
+    }
+  },
+  {
+    id: 34,
+    group: "H. Motivação",
+    shortGroup: "EFGH",
+    name: "Energia",
+    score: 3,
+    texts: {
+      1: "A energia disponível para sustentar o trabalho aparenta estar rebaixada, o impulso para ação é limitado, a automotivação é baixa e o engajamento emocional com as demandas é reduzido. É um padrão que pede investigação cuidadosa sobre o que pode estar por trás (aderência ao papel, esgotamento acumulado, alinhamento com a posição, entre outros) antes de se definir como fronteira de desenvolvimento.",
+      2: "Precisa de impulso externo frequente para sustentar a ação, demanda follow-up consistente para que o trabalho avance. A automotivação existe, mas não é autossustentada. A oportunidade de desenvolvimento está em construir maior autonomia energética, identificando fontes internas de motivação que sustentem o impulso independentemente do reforço externo.",
+      3: "A ação é eficiente quando há impulso externo (demandas claras, prazos, expectativa do ambiente), mas a autossustentação energética ainda é volátil, em momentos de menor pressão externa, a energia tende a recuar. A oportunidade de desenvolvimento está em estabilizar a energia como função interna, menos dependente da pressão de contexto.",
+      4: "É automotivado, demonstra atitude engajada perante os desafios, sustenta energia ao longo do tempo e opera com impulso interno consistente. A energia é parte estrutural da forma de trabalhar e se manifesta como presença ativa nos contextos em que atua.",
+      5: "Tem alta energia executiva sustentada, busca sistematicamente contextos que ampliem o próprio horizonte e mantém engajamento emocional intenso com o trabalho ao longo do tempo. Ponto de atenção quando essa energia fica excessivamente dependente de desafios expansivos, gerando dificuldade em sustentar engajamento em trabalho rotineiro ou de manutenção; a energia madura é igualmente viva na rotina quando a rotina importa."
+    }
+  },
+  {
+    id: 35,
+    group: "H. Motivação",
+    shortGroup: "EFGH",
+    name: "Postura diante do Desafio",
+    score: 3,
+    texts: {
+      1: "A relação com o desafio apresenta dificuldade, obstáculos significativos tendem a gerar resposta de ansiedade que dificulta a mobilização produtiva da ação. A construção de maior estabilidade emocional diante do desafio é uma área relevante de desenvolvimento, frequentemente ancorada no fortalecimento da segurança interna (Macro 7).",
+      2: "Enfrenta desafios conhecidos com alguma eficácia, mas tende a priorizar abordagens já testadas e evita a exposição que desafios inéditos implicam. A oportunidade de desenvolvimento está em ampliar o repertório diante de obstáculos menos familiares, construindo tolerância à incerteza que acompanha caminhos novos.",
+      3: "Se engaja com desafios quando tem confiança razoável de poder entregar, a relação com a possibilidade de falha ainda é cautelosa, limitando o apetite por desafios de maior complexidade. A oportunidade de desenvolvimento está em construir relação mais saudável com a possibilidade de falha, ampliando o espectro de desafios que se dispõe a abraçar.",
+      4: "Encara desafios com atitude construtiva, se dispõe a abraçar obstáculos significativos, tolera a possibilidade de falhar no processo e sustenta engajamento ao longo da travessia. O desafio é vivido como oportunidade de aprendizado e não apenas como problema a ser resolvido.",
+      5: "Busca ativamente o desafio como objeto de crescimento pessoal, se energiza diante de obstáculos e os vê como vetor de desenvolvimento profissional e humano. Sustenta alta tolerância à frustração durante a travessia e emerge transformado pela experiência, não apenas tendo resolvido a questão, mas tendo expandido o próprio repertório pelo confronto com ela."
+    }
+  }
+];
+
+const defaultScores = Object.fromEntries(competencies.map(c => [c.id, c.score]));
+
+function levelColor(score){ return levelMeta[score].color; }
+
+function overviewScore(groupId){
+  const items = competencies.filter(c => c.shortGroup === groupId);
+  if(!items.length) return { level: 3, avg: 3, count: 0 };
+  const sum = items.reduce((s, c) => s + c.score, 0);
+  const avg = sum / items.length;
+  return {
+    level: Math.round(avg),
+    avg: avg,
+    count: items.length
+  };
+}
+
+function renderOverview(){
+  const labels = document.getElementById("overviewLabels");
+  const rows = document.getElementById("overviewRows");
+  const controls = document.getElementById("overviewControls");
+
+  labels.innerHTML = overviewGroups.map(g => `<div class="lbl">${g.name}</div>`).join("");
+
+  rows.innerHTML = overviewGroups.map(g => {
+    const r = overviewScore(g.id);
+    return `
+      <div class="overview-row">
+        <div class="overview-axis">
+          <span class="overview-dot" style="left:${((r.level-0.5)/5)*100}%; background:${levelColor(r.level)}" title="${g.name}: ${levelMeta[r.level].label} (média ${r.avg.toFixed(2)})"></span>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  controls.innerHTML = overviewGroups.map(g => {
+    const r = overviewScore(g.id);
+    return `
+      <div class="edit-box readonly">
+        <h3>${g.name}</h3>
+        <div class="readout">
+          <span class="readout-dot" style="background:${levelColor(r.level)}"></span>
+          <div class="readout-text">
+            <div class="readout-level">${levelMeta[r.level].label}</div>
+            <div class="readout-meta">Média ${r.avg.toFixed(2)} sobre ${r.count} ${r.count === 1 ? 'microdimensão' : 'microdimensões'}</div>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function buildMatrix(targetId, items){
+  const root = document.getElementById(targetId);
+  root.innerHTML = "";
+  let lastGroup = null;
+
+  items.forEach(item => {
+    const row = document.createElement("div");
+    row.className = "matrix-row";
+
+    const cat = document.createElement("div");
+    cat.className = "cat-cell";
+    cat.textContent = item.group !== lastGroup ? item.group : "";
+    row.appendChild(cat);
+    lastGroup = item.group;
+
+    const label = document.createElement("div");
+    label.className = "label-cell";
+    label.innerHTML = `<strong>${item.id}.</strong> ${item.name}`;
+    row.appendChild(label);
+
+    const axisCell = document.createElement("div");
+    axisCell.className = "axis-cell";
+    axisCell.dataset.id = item.id;
+    axisCell.title = "Clique nas marcações 1 a 5 para alterar a nota";
+    axisCell.innerHTML = `
+      <div class="axis">
+        <span class="tick" data-id="${item.id}" data-val="1"></span><span class="tick" data-id="${item.id}" data-val="2"></span><span class="tick" data-id="${item.id}" data-val="3"></span><span class="tick" data-id="${item.id}" data-val="4"></span><span class="tick" data-id="${item.id}" data-val="5"></span>
+        <span class="score-dot" data-id="${item.id}" style="left:${((item.score-0.5)/5)*100}%; background:${levelColor(item.score)}"></span>
+      </div>`;
+    row.appendChild(axisCell);
+
+    const control = document.createElement("div");
+    control.className = "control-cell";
+    control.innerHTML = `
+      <select class="score-select" data-id="${item.id}">
+        ${[1,2,3,4,5].map(v => `<option value="${v}" ${item.score===v?'selected':''}>${v}</option>`).join("")}
+      </select>`;
+    row.appendChild(control);
+
+    root.appendChild(row);
+  });
+}
+
+function renderMatrix(){
+  const half = Math.ceil(competencies.length/2);
+  const left = competencies.slice(0, half);
+  const right = competencies.slice(half);
+  buildMatrix("matrixLeft", left);
+  buildMatrix("matrixRight", right);
+}
+
+function renderTexts(){
+  const positives = competencies.filter(c => c.score >= 3);
+  const criticals = competencies.filter(c => c.score <= 2);
+
+  document.getElementById("positiveSummary").innerHTML = `
+    <span class="pill">${positives.length} competências</span>
+    <span class="pill">Suficiente, Completo e Excelente</span>
+  `;
+  document.getElementById("criticalSummary").innerHTML = `
+    <span class="pill">${criticals.length} competências</span>
+    <span class="pill">Área significante a desenvolver e Área a desenvolver</span>
+  `;
+
+  const renderList = (items, elId) => {
+    document.getElementById(elId).innerHTML = items.map(c => `
+      <article class="competency-item">
+        <header>
+          <div>
+            <h3>${c.id}. ${c.name}</h3>
+            <div class="meta">${c.group}</div>
+          </div>
+          <span class="badge">
+            <span class="dot-sm" style="background:${levelColor(c.score)}"></span>
+            ${levelMeta[c.score].label}
+          </span>
+        </header>
+        <p>${c.texts[c.score]}</p>
+      </article>
+    `).join("");
+  };
+
+  renderList(positives, "positiveList");
+  renderList(criticals, "criticalList");
+}
+
+function rerenderAll(){
+  renderOverview();
+  renderMatrix();
+  renderTexts();
+}
+
+function setupNav(){
+  document.querySelectorAll(".menu button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".menu button").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+      document.getElementById(btn.dataset.page).classList.add("active");
+    });
+  });
+}
+
+function getAssessmentPayload(){
+  return competencies.map(c => ({
+    id:c.id,
+    group:c.group,
+    name:c.name,
+    score:c.score,
+    label:levelMeta[c.score].label,
+    text:c.texts[c.score]
+  }));
+}
+
+function saveAssessmentVersion(){
+  const payload = getAssessmentPayload();
+  try{
+    localStorage.setItem("INWI_ASSESSMENT_V61", JSON.stringify(payload));
+    alert("Assessment salvo no navegador.");
+  }catch(e){
+    alert("Não foi possível salvar localmente.");
+  }
+}
+
+function loadAssessmentVersion(silent){
+  try{
+    const raw = localStorage.getItem("INWI_ASSESSMENT_V61");
+    if(!raw){
+      if(!silent) alert("Nenhuma versão salva encontrada neste navegador.");
+      return;
+    }
+    const payload = JSON.parse(raw);
+    const scoreMap = new Map(payload.map(item => [Number(item.id), Number(item.score)]));
+    competencies.forEach(c => {
+      if(scoreMap.has(c.id)) c.score = scoreMap.get(c.id);
+    });
+    rerenderAll();
+    if(!silent) alert("Assessment carregado.");
+  }catch(e){
+    if(!silent) alert("Erro ao carregar versão salva.");
+  }
+}
+
+function exportAssessmentJson(){
+  const payload = getAssessmentPayload();
+  const blob = new Blob([JSON.stringify(payload, null, 2)], {type:"application/json"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "assessment-inwi-dados.json";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function exportAssessmentPdf(){
+  const oldTitle = document.title;
+  document.title = "assessment-inwi";
+  window.print();
+  setTimeout(() => { document.title = oldTitle; }, 500);
+}
+
+function setupActions(){
+  document.getElementById("resetBtn").addEventListener("click", () => {
+    competencies.forEach(c => c.score = defaultScores[c.id]);
+    rerenderAll();
+  });
+
+  document.getElementById("saveBtn").addEventListener("click", saveAssessmentVersion);
+  document.getElementById("loadBtn").addEventListener("click", loadAssessmentVersion);
+  document.getElementById("exportBtn").addEventListener("click", exportAssessmentJson);
+  document.getElementById("pdfBtn").addEventListener("click", exportAssessmentPdf);
+
+  document.querySelectorAll("[data-pdf]").forEach(btn => {
+    btn.addEventListener("click", exportAssessmentPdf);
+  });
+
+  function setScoreById(id, val){
+    val = Math.max(1, Math.min(5, Number(val)));
+    if(!val) return;
+    var item = competencies.find(function(c){ return c.id === Number(id); });
+    if(item && item.score !== val){
+      item.score = val;
+      rerenderAll();
+    }
+  }
+  function applyScoreChange(t){
+    if(!t || !t.classList) return;
+    if(!t.classList.contains("score-select")) return;
+    setScoreById(t.dataset.id, t.value);
+  }
+  document.addEventListener("change", function(e){ applyScoreChange(e.target); }, true);
+  document.addEventListener("input", function(e){ applyScoreChange(e.target); }, true);
+
+  document.addEventListener("click", function(e){
+    var t = e.target;
+    if(!t || !t.classList) return;
+    if(t.classList.contains("tick") && t.dataset.id){
+      setScoreById(t.dataset.id, t.dataset.val);
+      return;
+    }
+    var ax = t.closest && t.closest(".axis-cell");
+    if(ax && ax.dataset.id){
+      var inner = ax.querySelector(".axis");
+      if(inner){
+        var rect = inner.getBoundingClientRect();
+        var rel = (e.clientX - rect.left) / rect.width;
+        var lvl = Math.ceil(rel * 5);
+        setScoreById(ax.dataset.id, lvl);
+      }
+    }
+  });
+}
+
+setupNav();
+setupActions();
+try {
+  if(localStorage.getItem("INWI_ASSESSMENT_V61")) loadAssessmentVersion(true);
+  else rerenderAll();
+} catch(e) {
+  rerenderAll();
+}
+</script>
+</body>
+</html>
